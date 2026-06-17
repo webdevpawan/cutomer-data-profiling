@@ -1,37 +1,255 @@
-# Real Estate Lead Profiling and Management System Backend Task
+# Customer Data Profiling Backend
 
-> The goal is to design a lead profiling application for real estate rental and sale management. It should import, clean, and analyze lead data from multiple sources, helping agents and managers gain insights into lead preferences, engagement levels, and potential conversion probability.
+## Overview
 
-## Lead Data Collection & import
+This project is a Real Estate Lead Profiling and Management System backend application built using Node.js, TypeScript, Express, and Inversify.
 
-The candidate should implement an API to import customer data from the provided JSON file:
+The application imports lead data from a JSON file, validates and cleans the data, identifies duplicate leads, generates profiling metrics, and exposes REST APIs for lead analysis and retrieval.
 
-- JSON file (representing offline data from multiple sources)
-- Key lead data fields could include lead_id, name, contact, email, phone, property_type (rental or sale), budget, location, preferred_property_type (apartment, house, etc.), contact_date, and inquiry_notes.
+---
 
-### Lead Profiling & cleaning
+## Features
 
-- Validate and clean customer data (e.g., ensure email is valid, phone number format is standardized, age is within a reasonable range)
+### Lead Data Import
 
-- Identify and manage duplicate records based on fields like email or phone number (where phone number is the unique parameter)
+* Reads lead data from a JSON file.
+* Supports lead information such as:
 
-#### Validate and standardize data fields, such as
+  * Lead ID
+  * Name
+  * Phone Number
+  * Email
+  * Property Type (Sale / Rental)
+  * Budget
+  * Location
+  * Preferred Property Type
+  * Contact Date
+  * Inquiry Notes
 
-- Valid phone numbers and emails
-- Standard budget format and preferred property type
-- Identify duplicate leads using phone number
+### Data Validation & Cleaning
 
-#### Profiling metrics should include
+* Validates email format.
+* Validates phone number format.
+* Filters invalid records.
+* Standardizes and processes lead data.
 
-- Total number of leads
-- Unique location count
-- Average budget range per lead type (rental vs. sale) (🌟 Bonus Point)
-- Average inquiry rate (frequency of leads by timeframe) (🌟 Bonus Point)
+### Duplicate Detection
+
+* Identifies duplicate leads using phone number as the unique identifier.
+* Removes duplicate records during analysis.
+
+### Lead Profiling Metrics
+
+* Total Leads
+* Valid Leads
+* Invalid Leads
+* Unique Leads
+* Duplicate Leads
+* Unique Locations Count
+* Average Rental Budget
+* Average Sale Budget
+
+### Data Storage
+
+* Stores analyzed results in a JSON file.
+* Generates `analyzed-leads.json` after analysis.
+
+---
+
+## Tech Stack
+
+* Node.js
+* TypeScript
+* Express.js
+* InversifyJS
+* File System (fs)
+
+---
+
+## Installation
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start development server:
+
+```bash
+npm run start:dev
+```
+
+Server runs on:
+
+```text
+http://localhost:8000
+```
+
+---
+
+## Project Structure
+
+```text
+src/
+│
+├── controllers/
+│   ├── user.controller.ts
+│   └── lead.controller.ts
+│
+├── services/
+│   ├── user.service.ts
+│   └── lead.service.ts
+│
+├── utils/
+│   └── validation.ts
+│
+├── data/
+│   ├── sample_lead_data.json
+│   └── analyzed-leads.json
+│
+├── entities/
+│   └── Lead.ts
+│
+└── app.ts
+
+inversify.config.ts
+```
+
+---
 
 ## API Endpoints
 
-#### POST /analyze: Import and analyze provided lead data JSON and store the analyzed data in a JSON file
+### Analyze Lead Data
 
-#### GET /lead/:leadPhoneNumber: Returns a detailed profile of a specific lead by phone number which should include all sale and rental lead data related to that phone number
+**Endpoint**
 
-#### (🌟 Bonus Point) GET /leadSummary: Provides a summary of lead profiling metrics like total leads, unique locations, etc
+```http
+POST /leads/analyze
+```
+
+**Description**
+
+* Reads lead data from JSON file.
+* Validates email and phone number.
+* Removes duplicate leads based on phone number.
+* Generates profiling metrics.
+* Saves analyzed results to `analyzed-leads.json`.
+
+**Sample Response**
+
+```json
+{
+  "summary": {
+    "totalRecords": 48,
+    "validRecords": 48,
+    "invalidRecords": 0,
+    "uniqueRecords": 45,
+    "duplicateRecords": 3,
+    "uniqueLocations": 27,
+    "avgRentalBudget": 1788.64,
+    "avgSaleBudget": 449347.83
+  }
+}
+```
+
+---
+
+### Get Lead By Phone Number
+
+**Endpoint**
+
+```http
+GET /leads/:phone
+```
+
+**Example**
+
+```http
+GET /leads/+12345670001
+```
+
+**Sample Response**
+
+```json
+{
+  "lead_id": 1,
+  "name": "John Doe",
+  "phone": "+12345670001",
+  "email": "johndoe1@example.com",
+  "property_type": "sale",
+  "budget": 300000,
+  "location": "Los Angeles",
+  "preferred_property_type": "house",
+  "contact_date": "2024-01-05",
+  "inquiry_notes": "Looking for a single-family house in a quiet neighborhood."
+}
+```
+
+---
+
+### Get Lead Summary
+
+**Endpoint**
+
+```http
+GET /leads/summary/all
+```
+
+**Description**
+
+Returns lead profiling metrics generated during analysis.
+
+**Sample Response**
+
+```json
+{
+  "totalRecords": 48,
+  "validRecords": 48,
+  "invalidRecords": 0,
+  "uniqueRecords": 45,
+  "duplicateRecords": 3,
+  "uniqueLocations": 27,
+  "avgRentalBudget": 1788.64,
+  "avgSaleBudget": 449347.83
+}
+```
+
+---
+
+## Validation Rules
+
+### Email Validation
+
+Valid email format is required.
+
+Example:
+
+```text
+johndoe@example.com
+```
+
+### Phone Validation
+
+Phone numbers must follow international format.
+
+Example:
+
+```text
++12345670001
+```
+
+---
+
+## Assumptions
+
+* Phone number is considered the unique identifier for duplicate detection.
+* Only valid records are used for profiling metrics.
+* Analyzed data is stored locally in JSON format.
+* Metrics are generated after duplicate removal.
+
+---
+
+## Author
+
+Pawan Singh
